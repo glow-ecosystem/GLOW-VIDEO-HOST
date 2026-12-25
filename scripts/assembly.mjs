@@ -5,7 +5,7 @@ import {isAbsolute, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 export const CONTRACT='GLOW_VIDEO_HOST_ASSEMBLY_V1';
-export const DEFAULT_FACTORY_REPOSITORY='digitaltavi-source/GLOW-VIDEO-FACTORY';
+export const DEFAULT_FACTORY_REPOSITORY='glow-ecosystem/GLOW-VIDEO-FACTORY';
 const SHA=/^[a-f0-9]{64}$/;
 const GIT_SHA=/^[a-f0-9]{40}$/;
 const SAFE_FILE=/^[a-zA-Z0-9][a-zA-Z0-9_./-]*$/;
