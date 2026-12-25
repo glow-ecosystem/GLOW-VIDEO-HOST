@@ -15,7 +15,7 @@ function fixture(t){
   mkdirSync(resolve(bundle,'dist','src'),{recursive:true});
   const code=Buffer.from('export const trial = true;\n');
   writeFileSync(resolve(bundle,'dist','src','server.js'),code);
-  const manifest={contract:CONTRACT,factory_repository:'digitaltavi-source/GLOW-VIDEO-FACTORY',source_commit:SOURCE,entry:'dist/src/server.js',files:[{path:'dist/src/server.js',sha256:sha(code)}]};
+  const manifest={contract:CONTRACT,factory_repository:'glow-ecosystem/GLOW-VIDEO-FACTORY',source_commit:SOURCE,entry:'dist/src/server.js',files:[{path:'dist/src/server.js',sha256:sha(code)}]};
   const put=()=>{const raw=Buffer.from(JSON.stringify(manifest));writeFileSync(resolve(bundle,'assembly-manifest.json'),raw);return sha(raw)};
   const env={GLOW_GATEWAY_PROFILE:'DEMO',GLOW_AUTH_MODE:'oauth',GLOW_OAUTH_AUTHORIZATION_PROFILE:'SUPABASE_RESOURCE_GRANT',GLOW_PUBLIC_MCP_URL:'https://video.example.org/mcp-v2',GLOW_OAUTH_ISSUER:'https://example.supabase.co/auth/v1',GLOW_OAUTH_JWKS_URL:'https://example.supabase.co/auth/v1/.well-known/jwks.json',GLOW_OAUTH_AUDIENCE:'authenticated',GLOW_OAUTH_ALLOWED_CLIENT_IDS:'known-client',GLOW_V2_STATE_DIR:resolve(root,'..','persistent-factory-state'),GLOW_VIDEO_APPROVED_SOURCE_SHA:SOURCE,GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256:put()};
   return {root,bundle,manifest,put,env};
@@ -53,14 +53,19 @@ test('SELF_SOVEREIGN_AUTH: GLOW_NATIVE_GRANT operates with zero Supabase or Auth
   assert.equal(r.status,'ASSEMBLY_BYTES_VERIFIED_NOT_RUNTIME_ATTESTED');
   assert.equal(r.auth_profile,'GLOW_NATIVE_GRANT');
 });
-test('ECOSYSTEM_PIPE: GLOW_FACTORY_REPOSITORY allows universal multi-factory reuse while blocking mismatched factory bundles',t=>{
+test('ECOSYSTEM_PIPE: GLOW_FACTORY_REPOSITORY allows universal multi-factory reuse while blocking mismatched and legacy factory bundles',t=>{
   const f=fixture(t);
-  f.env.GLOW_FACTORY_REPOSITORY='digitaltavi-source/GLOW-AUDIO-STORY-FACTORY';
+  f.env.GLOW_FACTORY_REPOSITORY='glow-ecosystem/GLOW-AUDIO-STORY-FACTORY';
   assert.throws(()=>verifyAssembly(f),/ASSEMBLY_FACTORY_IDENTITY_MISMATCH/);
-  f.manifest.factory_repository='digitaltavi-source/GLOW-AUDIO-STORY-FACTORY';
+  f.manifest.factory_repository='glow-ecosystem/GLOW-AUDIO-STORY-FACTORY';
   f.env.GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256=f.put();
   const r=verifyAssembly(f);
-  assert.equal(r.factory_repository,'digitaltavi-source/GLOW-AUDIO-STORY-FACTORY');
+  assert.equal(r.factory_repository,'glow-ecosystem/GLOW-AUDIO-STORY-FACTORY');
+
+  const legacy=fixture(t);
+  legacy.manifest.factory_repository='digitaltavi-source/GLOW-VIDEO-FACTORY';
+  legacy.env.GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256=legacy.put();
+  assert.throws(()=>verifyAssembly(legacy),/ASSEMBLY_FACTORY_IDENTITY_MISMATCH/);
 });
 test('ENTRY_EXTENSIONS (A1): attested .cjs and .mjs entrypoints pass while non-JS entrypoints fail closed',t=>{
   const f=fixture(t);
