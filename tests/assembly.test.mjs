@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtempSync,mkdirSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
-import {CONTRACT,verifyAssembly} from '../scripts/assembly.mjs';
+import {CONTRACT,FORBIDDEN_HOST_AUTHORITY_ENV_KEYS,FORBIDDEN_HOST_AUTHORITY_KEYS,verifyAssembly} from '../scripts/assembly.mjs';
 
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const SOURCE='a'.repeat(40); // synthetic test fixture, NOT a private Factory identity
@@ -104,4 +104,23 @@ test('PERSISTENCE_DANGLING_SYMLINK (F-09): dangling symlink at state dir leaf or
     f.env.GLOW_V2_STATE_DIR=resolve(danglingLeaf,'nested','sqlite');
     assert.throws(()=>verifyAssembly(f),/STATE_REALPATH_UNRESOLVED/);
   }
+});
+test('HOST_BOUNDARY (DS-P0-2): public host rejects secret, mission state, QC verdict, or release authority fields in manifest and env',t=>{
+  for(const key of FORBIDDEN_HOST_AUTHORITY_KEYS){
+    const f=fixture(t);
+    f.manifest[key]={injected:true};
+    f.env.GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256=f.put();
+    assert.throws(()=>verifyAssembly(f),new RegExp(`HOST_AUTHORITY_BOUNDARY_VIOLATION:${key}`));
+  }
+  for(const envKey of FORBIDDEN_HOST_AUTHORITY_ENV_KEYS){
+    const f=fixture(t);
+    f.env[envKey]='FORGED';
+    assert.throws(()=>verifyAssembly(f),new RegExp(`HOST_AUTHORITY_ENV_FORBIDDEN:${envKey}`));
+  }
+});
+test('HOST_NAMESPACE (DS-P0-2): README aligns with canonical glow-ecosystem namespace and documents thin-carrier boundary',()=>{
+  const readme=readFileSync(resolve(import.meta.dirname,'..','README.md'),'utf8');
+  assert.doesNotMatch(readme,/digitaltavi-source\/GLOW-VIDEO-FACTORY/);
+  assert.match(readme,/glow-ecosystem\/GLOW-VIDEO-FACTORY/);
+  assert.match(readme,/DS-P0-2/);
 });

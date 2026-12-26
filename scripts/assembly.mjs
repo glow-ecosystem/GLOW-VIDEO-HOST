@@ -6,6 +6,23 @@ import {fileURLToPath} from 'node:url';
 
 export const CONTRACT='GLOW_VIDEO_HOST_ASSEMBLY_V1';
 export const DEFAULT_FACTORY_REPOSITORY='glow-ecosystem/GLOW-VIDEO-FACTORY';
+export const FORBIDDEN_HOST_AUTHORITY_KEYS=Object.freeze([
+  'provider_secrets',
+  'embedded_secrets',
+  'mission_state',
+  'mission_store',
+  'qc_verdict',
+  'system_assurance_verdict',
+  'release_authority',
+  'release_authorized',
+  'entitlement_override',
+]);
+export const FORBIDDEN_HOST_AUTHORITY_ENV_KEYS=Object.freeze([
+  'GLOW_HOST_QC_VERDICT',
+  'GLOW_HOST_RELEASE_AUTHORITY',
+  'GLOW_HOST_MISSION_STATE',
+  'GLOW_HOST_ENTITLEMENT_OVERRIDE',
+]);
 const SHA=/^[a-f0-9]{64}$/;
 const GIT_SHA=/^[a-f0-9]{40}$/;
 const SAFE_FILE=/^[a-zA-Z0-9][a-zA-Z0-9_./-]*$/;
@@ -36,6 +53,9 @@ function checkHttpsUrl(raw,key){
 }
 
 function checkEnv(env,root){
+  for(const forbiddenEnv of FORBIDDEN_HOST_AUTHORITY_ENV_KEYS){
+    if(String(env[forbiddenEnv]||'').trim()!=='')fail('HOST_AUTHORITY_ENV_FORBIDDEN:'+forbiddenEnv);
+  }
   const major=Number(process.versions.node.split('.')[0]);
   if(!Number.isInteger(major)||major<22||major>=25)fail('NODE22_TO_24_REQUIRED');
   if(!['DEMO','PRODUCTION'].includes(env.GLOW_GATEWAY_PROFILE))fail('GATEWAY_PROFILE_NOT_AUTHORIZED');
@@ -92,6 +112,10 @@ export function verifyAssembly({root=packageRoot,env=process.env}={}){
   const raw=readFileSync(manifestPath);
   if(digest(raw)!==env.GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256)fail('ASSEMBLY_MANIFEST_HASH_MISMATCH');
   let manifest;try{manifest=JSON.parse(raw.toString('utf8'))}catch{fail('ASSEMBLY_MANIFEST_INVALID_JSON')}
+  if(!manifest||typeof manifest!=='object'||Array.isArray(manifest))fail('ASSEMBLY_MANIFEST_INVALID_JSON');
+  for(const forbiddenKey of FORBIDDEN_HOST_AUTHORITY_KEYS){
+    if(Object.prototype.hasOwnProperty.call(manifest,forbiddenKey))fail('HOST_AUTHORITY_BOUNDARY_VIOLATION:'+forbiddenKey);
+  }
   if(manifest.contract!==CONTRACT||manifest.source_commit!==env.GLOW_VIDEO_APPROVED_SOURCE_SHA||!GIT_SHA.test(manifest.source_commit))fail('ASSEMBLY_SOURCE_IDENTITY_MISMATCH');
   if(manifest.factory_repository!==expectedRepo)fail('ASSEMBLY_FACTORY_IDENTITY_MISMATCH');
   if(!validRelative(manifest.entry)||!/\.(?:c|m)?js$/i.test(manifest.entry))fail('ASSEMBLY_ENTRY_INVALID');
