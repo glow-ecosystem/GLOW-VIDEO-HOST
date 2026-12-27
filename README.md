@@ -1,6 +1,6 @@
 # GLOW VIDEO HOST — Trạm Đấu Nối Bất Biến & Cổng Thông Tin Công Khai
 
-**Vai trò cốt lõi:** Kho mã nguồn công khai (`PUBLIC`) này đóng hai vai trò cho nền tảng **GLOW VIDEO** ([`GLOW-VIDEO-FACTORY`](https://github.com/digitaltavi-source/GLOW-VIDEO-FACTORY) — `PRIVATE`):
+**Vai trò cốt lõi:** Kho mã nguồn công khai (`PUBLIC`) này đóng hai vai trò cho nền tảng **GLOW VIDEO** ([`GLOW-VIDEO-FACTORY`](https://github.com/glow-ecosystem/GLOW-VIDEO-FACTORY) — `PRIVATE`):
 1. **Thông Tin Giới Thiệu Công Khai:** Cung cấp thông tin tổng quan về mục tiêu, đối tượng sử dụng và giá trị dịch vụ tại [`GLOW_VIDEO_INTRODUCTION.md`](GLOW_VIDEO_INTRODUCTION.md).
 2. **Đường Ống Đấu Nối Trung Gian (`GLOW_VIDEO_HOST_ASSEMBLY_V1`):** Làm trạm lắp ráp và kiểm định chữ ký SHA-256 trên máy chủ Hosting (Node 22–24) để kết nối gói thực thi riêng tư (`private-runtime/`) ra giao diện Web (`/studio*`) và cổng kết nối Trợ lý AI (`/mcp-v2`) với cơ chế xác thực tự chủ **`GLOW Native Auth`** (`OAuth 2.0 + PKCE`).
 
@@ -10,7 +10,12 @@
 
 - **Không chứa mã nguồn hay bí mật công nghệ lõi:** Toàn bộ logic nghiệp vụ, quy trình sản xuất nội bộ và công cụ xử lý media thuộc quyền sở hữu độc quyền của kho riêng tư `GLOW-VIDEO-FACTORY` và chỉ được nạp vào thư mục `private-runtime/` (bị loại trừ bởi `.gitignore`) trên máy chủ triển khai.
 - **Kiểm định toàn vẹn Fail-Closed:** `scripts/assembly.mjs` đối chiếu từng byte (`SHA-256`) và định danh commit nguồn trước khi cho phép tiến trình runtime khởi chạy.
-- **Tương thích đa nền tảng trong hệ sinh thái GLOW:** Biến môi trường `GLOW_FACTORY_REPOSITORY` (mặc định `digitaltavi-source/GLOW-VIDEO-FACTORY`) cho phép tái sử dụng cơ chế lắp ráp chuẩn hóa này mà không cần sửa cấu trúc host.
+- **Tương thích đa nền tảng trong hệ sinh thái GLOW:** Biến môi trường `GLOW_FACTORY_REPOSITORY` (mặc định `glow-ecosystem/GLOW-VIDEO-FACTORY`) cho phép tái sử dụng cơ chế lắp ráp chuẩn hóa này mà không cần sửa cấu trúc host.
+- **Ranh giới thẩm quyền bốn mặt phẳng (`DS-P0-2`):**
+  - **Public Host (`GLOW-VIDEO-HOST`):** Chỉ là carrier mỏng giữ định danh lắp ráp (`assembly-manifest.json`), kiểm toàn vẹn byte SHA-256 và ingress tối thiểu; **không** chứa/nhận secret nhà cung cấp, trạng thái mission, kết luận QC hay quyền phê duyệt phát hành.
+  - **Private Video Gateway (`GLOW-VIDEO-FACTORY`):** Giữ xác thực, quyền thuê bao/tài khoản, trạng thái mission, quy trình `H1–H3/FORK` và điều phối cục bộ.
+  - **Domain Factories (Audio / Animation / Hậu Kỳ):** Giữ job, artifact chính thức và QC chuyên môn theo hợp đồng phiên bản.
+  - **Factory Control / Con người:** Giữ quyền quyết định phát hành cuối cùng (`F4_HUMAN_RELEASE`).
 
 ---
 
@@ -41,4 +46,4 @@ npm start      # Kiểm định toàn vẹn SHA-256 trước khi khởi chạy r
 - `GLOW_V2_STATE_DIR=/duong/dan/tuyet/doi/ben/ngoai/thu-muc-deploy`
 - `GLOW_VIDEO_APPROVED_SOURCE_SHA=<40-ky-tu-commit-sha-nguon>`
 - `GLOW_VIDEO_ASSEMBLY_MANIFEST_SHA256=<64-ky-tu-sha256-cua-assembly-manifest>`
-- `GLOW_FACTORY_REPOSITORY=digitaltavi-source/GLOW-VIDEO-FACTORY`
+- `GLOW_FACTORY_REPOSITORY=glow-ecosystem/GLOW-VIDEO-FACTORY`
