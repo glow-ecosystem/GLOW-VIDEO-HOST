@@ -1,0 +1,7 @@
+# Agent work entry
+
+## GLOW Sandbox Work Entry — WHB (2027-01-02)
+
+Read this file and [README.md](README.md) before taking a task. GitHub `sandbox` is the default branch for development, review, approved CI tests and project documentation. Obtain the current approved assignment, applicable governing rules and capabilities via the authorized project channel; verify exact refs, scope, acceptance criteria, role and permission before work. Chat clarifies the assignment, but is not a substitute for the governing record or authorization. If context is missing, stop at read-only and ask the project owner. Local/heavy or device-dependent testing requires separate express owner approval; no automatic deployment or release. `main` is an accepted source, not proof of a live deployment.
+
+Use the authorized private project report and logbook for full evidence/continuity; public release documentation contains only approved, declassified information. Record acknowledgment, execution, result and verification, including exact revision, actual test outcomes, limitations, time/cost and next gate. Preserve history; no duplicate work, fabricated pass or self-certification. Read back the authorized documentation commit before declaring the mission closed. Independent review and release permission remain separate. Do not disclose protected implementation, credentials, customer data or private operational records in this public repository. No change to product authority or runtime boundary.

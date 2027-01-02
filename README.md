@@ -1,5 +1,8 @@
 # GLOW VIDEO HOST — Trạm Đấu Nối Bất Biến & Cổng Thông Tin Công Khai
 
+> **Developer/agent work entry (2027-01-02):** Read [AGENTS.md](AGENTS.md) and obtain the approved assignment before work. GitHub sandbox is the default; local/heavy tests and release/deploy require separate authorization. Report evidence through the approved project record, not chat alone. Public documentation must remain declassified.
+
+
 **Vai trò cốt lõi:** Kho mã nguồn công khai (`PUBLIC`) này đóng hai vai trò cho nền tảng **GLOW VIDEO** ([`GLOW-VIDEO-FACTORY`](https://github.com/glow-ecosystem/GLOW-VIDEO-FACTORY) — `PRIVATE`):
 1. **Thông Tin Giới Thiệu Công Khai:** Cung cấp thông tin tổng quan về mục tiêu, đối tượng sử dụng và giá trị dịch vụ tại [`GLOW_VIDEO_INTRODUCTION.md`](GLOW_VIDEO_INTRODUCTION.md).
 2. **Đường Ống Đấu Nối Trung Gian (`GLOW_VIDEO_HOST_ASSEMBLY_V1`):** Làm trạm lắp ráp và kiểm định chữ ký SHA-256 trên máy chủ Hosting (Node 22–24) để kết nối gói thực thi riêng tư (`private-runtime/`) ra giao diện Web (`/studio*`) và cổng kết nối Trợ lý AI (`/mcp-v2`) với cơ chế xác thực tự chủ **`GLOW Native Auth`** (`OAuth 2.0 + PKCE`).
